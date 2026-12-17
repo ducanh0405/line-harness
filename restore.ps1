@@ -1,6 +1,9 @@
 # Restore Line Harness files to their places. Dry run by default; -Apply copies.
 # Existing files are backed up to <target>.bak-<timestamp> before they are replaced.
-param([switch]$Apply)
+# Default: the Claude + Antigravity setup (jarvis). It leaves ~/.claude, ~/.codex, and Terminal untouched.
+# -Legacy: the original author's full Claude + Codex setup, which replaces your own Claude and Codex configuration.
+# -Antigravity is the old name of the default and is still accepted.
+param([switch]$Apply, [switch]$Legacy, [switch]$Antigravity)
 $ErrorActionPreference = 'Stop'
 $h = $env:USERPROFILE
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
@@ -19,8 +22,25 @@ $map = @(
   @('codex\hooks.json', "$h\.codex\hooks.json"),
   @('codex\rules', "$h\.codex\rules"),
   @('codex\skills', "$h\.codex\skills"),
+  @('antigravity\GEMINI.md', "$h\.gemini\GEMINI.md"),
+  @('antigravity\rules', "$h\.gemini\config\rules"),
+  @('antigravity\hooks', "$h\.gemini\config\hooks"),
+  @('antigravity\hooks.json', "$h\.gemini\config\hooks.json"),
+  @('antigravity\jarvis', "$h\.gemini\jarvis"),
+  @('antigravity\bin\jarvis.cmd', "$h\AppData\Roaming\npm\jarvis.cmd"),
+  # Harness scripts that jarvis reuses unchanged. grok-engine-lib.ps1 is left out on purpose, so Grok stays off.
+  @('claude\bin\packet-lint.ps1', "$h\.gemini\jarvis\bin\packet-lint.ps1"),
+  @('claude\bin\codex-review.ps1', "$h\.gemini\jarvis\bin\codex-review.ps1"),
+  @('claude\bin\codex-acc-lib.ps1', "$h\.gemini\jarvis\bin\codex-acc-lib.ps1"),
+  @('claude\bin\codex-sandbox-lib.ps1', "$h\.gemini\jarvis\bin\codex-sandbox-lib.ps1"),
+  @('claude\bin\ram-preflight.ps1', "$h\.gemini\jarvis\bin\ram-preflight.ps1"),
+  @('claude\bin\review-findings-lib.ps1', "$h\.gemini\jarvis\bin\review-findings-lib.ps1"),
+  @('claude\bin\grok-gate.ps1', "$h\.gemini\jarvis\bin\grok-gate.ps1"),
+  @('claude\bin\finding-tests-lib.ps1', "$h\.gemini\jarvis\bin\finding-tests-lib.ps1"),
+  @('claude\bin\code-slop-lib.ps1', "$h\.gemini\jarvis\bin\code-slop-lib.ps1"),
   @('terminal\windows-terminal-settings.json', "$h\AppData\Local\Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json")
 )
+if (-not $Legacy) { $map = @($map | Where-Object { $_[0] -like 'antigravity\*' -or $_[1] -like '*\.gemini\jarvis\*' }) }
 foreach ($m in $map) {
   $src = Join-Path $PSScriptRoot $m[0]; $dst = $m[1]
   if (-not (Test-Path -LiteralPath $src)) { continue }
@@ -34,11 +54,13 @@ foreach ($m in $map) {
 }
 $mergeArgs = @((Join-Path $PSScriptRoot 'claude\merge-mcp.js'), (Join-Path $PSScriptRoot 'claude\mcp-servers.json'), "$h\.claude.json", $h)
 if ($Apply) { $mergeArgs += '--apply' }
-& node @mergeArgs
+if ($Legacy) { & node @mergeArgs }
 if (-not $Apply) { 'Dry run only. Run again with -Apply to copy.'; return }
 # The configs were captured on a machine whose user folder is C:\Users\ADMIN; point them at this machine's folder.
 if ($h -ne 'C:\Users\ADMIN') {
-  foreach ($cfg in "$h\.claude\settings.json", "$h\.codex\config.toml", "$h\.codex\hooks.json") {
+  $configs = @("$h\.gemini\config\hooks.json")
+  if ($Legacy) { $configs += "$h\.claude\settings.json", "$h\.codex\config.toml", "$h\.codex\hooks.json" }
+  foreach ($cfg in $configs) {
     if (-not (Test-Path -LiteralPath $cfg)) { continue }
     $text = [IO.File]::ReadAllText($cfg)
     $text = $text -ireplace [regex]::Escape('C:\\Users\\ADMIN'), $h.Replace('\', '\\').Replace('$', '$$')

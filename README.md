@@ -1,4 +1,52 @@
-# Line Harness
+# Line Harness: Claude + Antigravity
+
+Claude Code supervises. The Antigravity CLI (`agy`) has the place Codex had: worker and independent reviewer. Windows 11, PowerShell 5.1, Git, Node.js, Claude Code, and Antigravity CLI.
+
+## Install
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\restore.ps1          # dry run
+powershell -NoProfile -ExecutionPolicy Bypass -File .\restore.ps1 -Apply   # install, backs up existing files
+```
+
+This installs into `~/.gemini` and adds the `jarvis` command. It does not touch `~/.claude` or `~/.codex`.
+
+## Use
+
+| Command | What it does |
+| --- | --- |
+| `jarvis` | Claude Code with the supervisor rules, in the current folder |
+| `jarvis agy` | Antigravity CLI alone |
+
+The status line under `jarvis` shows what is left of the Claude quota and what `agy` is doing (idle, running, last result). It also shows the `agy` quota from the official `agy usage --json`, refreshed at most every 10 minutes while `jarvis` is open (needs `agy` 1.5.22 or later). It reads no sign-in token.
+
+Models: supervisor Claude Opus, coder Gemini 4 Hydrogen (High), reviewer Gemini 4 Neon (High), researcher Claude Haiku (read and search only, loaded from `antigravity/jarvis/plugin`). The supervisor changes them by the size and risk of the work (`antigravity/jarvis/supervisor.md`); Extra High models are used only when you ask.
+
+Low Claude quota: when the 5-hour or weekly limit has 20% or less left, `jarvis` keeps the same screen and supervisor (Opus), and code goes to Claude Opus 5.5 (High) inside `agy`, with Neon reviewing, also in a session already open. It switches back when the limit resets. Antigravity's models are never used as the chat model inside Claude Code, because its terms forbid that. When the Claude plan reaches 0%, Claude Code stops; use `jarvis agy` then.
+
+The same plugin replaces the Claude Code start-up logo in `jarvis` with its own banner: a JARVIS mark, a greeting with your `git config user.name`, the supervisor model, the team, and the folder. Edit `antigravity/jarvis/plugin/hooks/register.tsx` to change the mark or colours, then run the install again.
+
+One task: Claude writes a packet, the packet lint checks it, `agy-do.ps1` runs the worker, `agy-do.ps1 -Review` runs the gates and a fresh agy review, then Claude reads the diff and runs VALIDATE.
+
+## Google account safety
+
+[Antigravity terms](https://antigravity.google/terms), clause 6 (checked 2026-12-08), permit calling the unmodified `agy`, headless included, from another harness. They prohibit using its sign-in tokens elsewhere, using it as a model proxy, and pooling accounts. This setup runs one `agy` at a time, never retries by itself, and never skips permissions. Account rotation, quota-burning mode, and overnight runs are deliberately not ported. No setup can guarantee that an account is never suspended.
+
+## Tests
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\agy-do-selftest.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\agy-push-guard-selftest.ps1
+node .\tests\jarvis-statusline-selftest.js
+```
+
+## Still Codex-only
+
+Detached runs and resume, the task ledger, the Line Hub dashboard, and the Codex skills have not been ported. Everything below describes the original setup, kept for reference. `restore.ps1 -Legacy -Apply` installs it and replaces your own Claude and Codex configuration.
+
+---
+
+# Original setup: Line Harness with Codex
 
 Line's agent-coding setup on Windows 11: Claude Code as the supervisor, the Codex CLI as the worker, plus the hooks, skills, status line, and terminal configuration that hold them together.
 
@@ -162,6 +210,7 @@ On Windows it keeps tokens base64-encoded in `~/.claude-swap-backup/`; treat tha
 | `claude/plugins/` | `~/.claude/plugins/` | Installed plugin and marketplace lists |
 | `codex/AGENTS.md`, `codex/config.toml`, `codex/hooks.json` | `~/.codex/` | Codex rules, configuration, and hooks |
 | `codex/rules/`, `codex/skills/`, `codex/skills-archive/` | `~/.codex/` | Codex rules, active and archived skills |
+| `antigravity/` | `~/.gemini/`, `~/.gemini/config/` | Antigravity rules, terms-of-service rule, push guard hook, and the `jarvis` command: Claude Code supervises and calls `agy` through `jarvis/agy-do.ps1` (`jarvis agy` opens Antigravity alone). Reuses `claude/bin` packet lint and review gates; Grok is not installed. This is the default `restore.ps1 -Apply` |
 | `hub/` | runs in place | Line Hub: local dashboard (collector, server, web UI, tests). Start with `npm run hub` in `hub/` |
 | `terminal/windows-terminal-settings.json` | Windows Terminal `LocalState/settings.json` | Windows Terminal profiles and theme |
 | `scheduled-tasks/*.xml` | Task Scheduler | Weekly MCP update and Docker RAM tracker (headless through `conhost.exe --headless`) |
@@ -173,8 +222,8 @@ Requirements: Windows 11, PowerShell 5.1, Node.js, Git, the Claude Code CLI, and
 ```powershell
 git clone https://github.com/LineLuLan/line-harness.git
 cd line-harness
-powershell -NoProfile -ExecutionPolicy Bypass -File .\restore.ps1          # dry run: shows what would be copied
-powershell -NoProfile -ExecutionPolicy Bypass -File .\restore.ps1 -Apply   # copies files, backs up existing ones first
+powershell -NoProfile -ExecutionPolicy Bypass -File .\restore.ps1 -Legacy          # dry run: shows what would be copied
+powershell -NoProfile -ExecutionPolicy Bypass -File .\restore.ps1 -Legacy -Apply   # copies files, backs up existing ones first
 ```
 
 `restore.ps1` also merges the four Claude MCP servers (context7, github, neon, langfuse; codegraph was removed on 2026-11-15) into `~/.claude.json` through `claude/merge-mcp.js`. It adds only servers that are missing, keeps everything else in the file, and saves a backup first. Codex MCP servers come with `codex/config.toml`.
