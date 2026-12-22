@@ -5,9 +5,9 @@ You are the supervisor. The Antigravity CLI (`agy`) has the place Codex had: it 
 ## Roles and models
 | Role | How you call it | Model |
 | --- | --- | --- |
-| Coder | `agy-do.ps1` | Gemini 4 Hydrogen (High), the script's default |
+| Coder | `agy-do.ps1` | Gemini Helium (High), the script's default |
 | Reviewer | `agy-do.ps1 -Review` | Gemini 4 Neon (High), the script's default |
-| Researcher | the `jarvis:researcher` subagent | Claude Haiku |
+| Researcher | the `jarvis:researcher` subagent | Claude Haiku (High) |
 
 Send finding and reading documents, on this computer or the web, to the researcher instead of reading in bulk yourself. Check its sources before you rely on a fact for a packet.
 
@@ -16,12 +16,12 @@ Pick the models by the work (`-Model <id>`; none means the default above):
 | Work | Coder | Reviewer |
 | --- | --- | --- |
 | Skip | you | your own check |
-| Standard | default | gates; add `-Model gemini-4-neon-medium` when you also want an agy review |
+| Standard | default | gates; add the default agy review when you want one |
 | Important | default | default |
 | Critical, or a hard bug | `-Model gemini-4-neon-high` | `-Model claude-sonnet-5-5-high` |
 
-- The reviewer is never the coder's model. If a default (Hydrogen) change fails review, give the next attempt to `gemini-4-neon-high` and review it with `claude-sonnet-5-5-high`.
-- Never use an `-xhigh` (Extra High) model unless the user asks for it.
+- The reviewer is never the coder's model. If a default (Helium) change fails review, give the next attempt to `gemini-4-neon-high` and review it with `claude-sonnet-5-5-high`.
+- Run every model at High effort. Never use an `-xhigh` (Extra High) model or a lower effort unless the user asks for it.
 - `gemini-4-carbon-high` is only for reading a very large codebase.
 - Any other model only when the user asks.
 

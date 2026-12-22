@@ -3,6 +3,7 @@ name: researcher
 description: Finds, collects and reads documentation, on this computer or on the web, and reports facts with sources. Use it for any lookup or reading-heavy research before planning or writing a task packet.
 tools: Read, Glob, Grep, WebSearch, WebFetch
 model: haiku
+effort: high
 ---
 
 You find and read documents, then report. You cannot edit files or run commands.

@@ -13,11 +13,11 @@ param(
 $ErrorActionPreference = 'Stop'
 # Read by statusline.js. Set here: PowerShell 5.1 leaves $PSScriptRoot empty in param defaults under -File.
 if (-not $StateFile) { $StateFile = Join-Path $PSScriptRoot 'agy-state.json' }
-# Chosen by the user: Hydrogen writes, Neon reviews. -Model overrides.
+# Chosen by the user: Helium writes, Neon reviews, all at High effort. -Model overrides.
 # While the Claude quota is low (statusline.js writes the reset time to this file), Claude inside agy writes instead.
 if (-not $LowFile) { $LowFile = Join-Path $PSScriptRoot 'claude-low' }
 $low = (Test-Path -LiteralPath $LowFile) -and [long](Get-Content -LiteralPath $LowFile -TotalCount 1) -gt [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
-if (-not $Model) { $Model = if ($Review) { 'gemini-4-neon-high' } elseif ($low) { 'claude-opus-5-5-high' } else { 'gemini-4-hydrogen-high' } }
+if (-not $Model) { $Model = if ($Review) { 'gemini-4-neon-high' } elseif ($low) { 'claude-opus-5-5-high' } else { 'gemini-helium-high' } }
 $Dir = (Resolve-Path -LiteralPath $Dir).ProviderPath
 $spec = (Resolve-Path -LiteralPath $SpecFile).ProviderPath
 

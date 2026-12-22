@@ -23,15 +23,15 @@ foreach ($case in $cases) {
     if ($LASTEXITCODE -ne $case[3]) { "FAIL $($case[0]) $($case[1]) review=$($case[2]): expected exit $($case[3]), got $LASTEXITCODE"; $output; $failed++ }
     if (Test-Path "$repo\.agy-*") { "FAIL $($case[0]): temporary file left behind"; $failed++ }
 }
-# Default models: Hydrogen writes, Neon reviews. The fifth and sixth arguments are --model and its value.
+# Default models: Helium writes, Neon reviews. The fifth and sixth arguments are --model and its value.
 Set-Content -LiteralPath "$work\args.cmd" -Value '@echo %5 %6'
 # While the low-quota file holds a future reset time, Claude inside agy writes; the reviewer stays Neon.
 Set-Content -LiteralPath "$work\low" -Value ([DateTimeOffset]::UtcNow.ToUnixTimeSeconds() + 3600)
 Set-Content -LiteralPath "$work\expired" -Value ([DateTimeOffset]::UtcNow.ToUnixTimeSeconds() - 3600)
 foreach ($case in @(
-        @($false, 'none', 'gemini-4-hydrogen-high'), @($true, 'none', 'gemini-4-neon-high'),
+        @($false, 'none', 'gemini-helium-high'), @($true, 'none', 'gemini-4-neon-high'),
         @($false, 'low', 'claude-opus-5-5-high'), @($true, 'low', 'gemini-4-neon-high'),
-        @($false, 'expired', 'gemini-4-hydrogen-high'))) {
+        @($false, 'expired', 'gemini-helium-high'))) {
     $extra = @(); if ($case[0]) { $extra = @('-Review') }
     $output = powershell -NoProfile -ExecutionPolicy Bypass -File $script -Dir $repo -SpecFile "$work\spec.md" -Agy "$work\args.cmd" -StateFile "$work\state.json" -LowFile "$work\$($case[1])" @extra
     if (-not ($output -match "--model $($case[2])")) { "FAIL review=$($case[0]) quota=$($case[1]): expected model $($case[2])"; $output; $failed++ }

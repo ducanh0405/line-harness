@@ -195,7 +195,7 @@ The reviewer is never the implementer session. Review tiers:
 
 | Tier | Scope | Requirement |
 | --- | --- | --- |
-| Standard | Regular features, refactors, config | One review pass at normal effort |
+| Standard | Regular features, refactors, config | One review pass at high effort |
 | Important | Multi-file changes, API contracts | One review pass at high effort |
 | Critical | Security, payment, auth, data migrations | High effort, a second independent pass, and the domain checklist |
 

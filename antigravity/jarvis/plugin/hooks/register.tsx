@@ -5,7 +5,7 @@ const MARK = [' ╦╔═╗╦═╗╦  ╦╦╔═╗', ' ║╠═╣╠╦
 const ACCENT = '#22d3ee'
 const GOLD = '#fbbf24'
 // shortcut: repeats the defaults in agy-do.ps1 and agents/researcher.md, change all three together.
-const TEAM = 'viết Hydrogen · soát Neon · tìm Haiku'
+const TEAM = 'viết Helium · soát Neon · tìm Haiku'
 
 export const register: Register = on => {
   let name: string | undefined

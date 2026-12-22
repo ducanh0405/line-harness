@@ -5,7 +5,7 @@ rem Full path first: cmd can fail to find claude on PATH even when PowerShell do
 setlocal
 set "CLAUDE=%USERPROFILE%\.local\bin\claude.exe"
 if not exist "%CLAUDE%" set "CLAUDE=claude"
-"%CLAUDE%" --append-system-prompt-file "%USERPROFILE%\.gemini\jarvis\supervisor.md" --settings "%USERPROFILE%\.gemini\jarvis\claude-settings.json" --plugin-dir "%USERPROFILE%\.gemini\jarvis\plugin" %*
+"%CLAUDE%" --append-system-prompt-file "%USERPROFILE%\.gemini\jarvis\supervisor.md" --settings "%USERPROFILE%\.gemini\jarvis\claude-settings.json" --plugin-dir "%USERPROFILE%\.gemini\jarvis\plugin" --effort high %*
 exit /b
 :agy
 shift

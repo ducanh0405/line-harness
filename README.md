@@ -20,7 +20,7 @@ This installs into `~/.gemini` and adds the `jarvis` command. It does not touch 
 
 The status line under `jarvis` shows what is left of the Claude quota and what `agy` is doing (idle, running, last result). It also shows the `agy` quota from the official `agy usage --json`, refreshed at most every 10 minutes while `jarvis` is open (needs `agy` 1.5.22 or later). It reads no sign-in token.
 
-Models: supervisor Claude Opus, coder Gemini 4 Hydrogen (High), reviewer Gemini 4 Neon (High), researcher Claude Haiku (read and search only, loaded from `antigravity/jarvis/plugin`). The supervisor changes them by the size and risk of the work (`antigravity/jarvis/supervisor.md`); Extra High models are used only when you ask.
+Models, all at High effort: supervisor Claude Opus 5.6, coder Gemini Helium, reviewer Gemini 4 Neon, researcher Claude Haiku (read and search only, loaded from `antigravity/jarvis/plugin`). The supervisor changes them by the size and risk of the work (`antigravity/jarvis/supervisor.md`); Extra High models are used only when you ask.
 
 Low Claude quota: when the 5-hour or weekly limit has 20% or less left, `jarvis` keeps the same screen and supervisor (Opus), and code goes to Claude Opus 5.5 (High) inside `agy`, with Neon reviewing, also in a session already open. It switches back when the limit resets. Antigravity's models are never used as the chat model inside Claude Code, because its terms forbid that. When the Claude plan reaches 0%, Claude Code stops; use `jarvis agy` then.
 
