@@ -1,0 +1,1 @@
+{ "name": "auto-compact", "version": "0.1.0", "description": "Compacts the session between turns when the final answer carries an [auto-compact] line (from LineLuLan/line-harness)." }

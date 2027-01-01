@@ -1,5 +1,5 @@
 {
   "name": "jarvis",
   "version": "1.0.0",
-  "description": "Session-only agents for jarvis"
+  "description": "Session-only banner, researcher agent and slash commands for jarvis"
 }

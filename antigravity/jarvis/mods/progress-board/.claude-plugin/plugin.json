@@ -1,0 +1,6 @@
+{
+  "name": "progress-board",
+  "version": "0.1.0",
+  "description": "Show this session’s plan, current task, what waits for you and agy/Codex runs in a live pane. From LineLuLan/line-harness.",
+  "types": "./types/index.d.ts"
+}

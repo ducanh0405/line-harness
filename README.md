@@ -26,6 +26,12 @@ Low Claude quota: when the 5-hour or weekly limit has 20% or less left, `jarvis`
 
 The same plugin replaces the Claude Code start-up logo in `jarvis` with its own banner: a JARVIS mark, a greeting with your `git config user.name`, the supervisor model, the team, and the folder. Edit `antigravity/jarvis/plugin/hooks/register.tsx` to change the mark or colours, then run the install again.
 
+Extras in `jarvis`, ported from [LineLuLan/line-harness](https://github.com/LineLuLan/line-harness) (MIT, Line). The agents and models above are unchanged.
+
+- Progress board (`antigravity/jarvis/mods/progress-board`): a live plan and checklist pane, opened with `/progress`, with the running and last `agy` and Codex runs. The board calls use some Claude quota.
+- Auto-compact (`antigravity/jarvis/mods/auto-compact`): after a large task the supervisor may end with `[auto-compact]`, and the session compacts between turns.
+- Slash commands: `/jarvis:audit`, `/jarvis:security`, `/jarvis:frontend`, `/jarvis:backend`, `/jarvis:test-sweep`, `/jarvis:pre-deploy`. Writing and review still follow the supervisor tiers. They pre-approve no tools.
+
 One task: Claude writes a packet, the packet lint checks it, `agy-do.ps1` runs the worker, `agy-do.ps1 -Review` runs the gates and a fresh agy review, then Claude reads the diff and runs VALIDATE.
 
 ## Google account safety
@@ -38,6 +44,7 @@ One task: Claude writes a packet, the packet lint checks it, `agy-do.ps1` runs t
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\agy-do-selftest.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\agy-push-guard-selftest.ps1
 node .\tests\jarvis-statusline-selftest.js
+claude plugin test .\antigravity\jarvis\mods\progress-board
 ```
 
 ## Still Codex-only
