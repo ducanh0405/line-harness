@@ -2,18 +2,20 @@ const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { render, parseUsage, refreshDue, lowWindow, markLow } = require('../antigravity/jarvis/statusline.js');
+const { render, parseUsage, parseCodexLimits, refreshDue, lowWindow, markLow } = require('../antigravity/jarvis/statusline.js');
 
 const state = path.join(os.tmpdir(), `jarvis-state-${process.pid}.json`);
 const quota = path.join(os.tmpdir(), `jarvis-quota-${process.pid}.json`);
-const plain = data => render(data, state, quota).replace(/\x1b\[[0-9;]*m/g, '');
-const write = value => fs.writeFileSync(state, JSON.stringify(value));
+const codexState = `${state}.codex`, codexQuota = `${quota}.codex`;
+const plain = data => render(data, state, quota, codexState, codexQuota).replace(/\x1b\[[0-9;]*m/g, '');
+const write = (value, file = state) => fs.writeFileSync(file, JSON.stringify(value));
 
 let out = plain({});
 assert.match(out, /Jarvis/);
 assert.match(out, /agy · idle/);
 assert.match(out, /quota: loading/);
-assert.doesNotMatch(out, /codex|5h/i);
+assert.match(out, /codex · idle$/m);
+assert.doesNotMatch(out, /5h/);
 
 out = plain({ rate_limits: { five_hour: { used_percentage: 25 } } });
 assert.match(out, /5h \S+ 75%/);
@@ -24,6 +26,15 @@ write({ mode: 'worker', pid: 0, time: new Date().toISOString() });
 assert.match(plain({}), /worker stopped without a result/);
 write({ mode: 'review', result: 'PASS', time: new Date().toISOString() });
 assert.match(plain({}), /last review PASS/);
+write({ mode: 'review', result: 'FAIL', time: new Date().toISOString() }, codexState);
+out = plain({});
+assert.match(out, /agy · last review PASS/);
+assert.match(out, /codex · last review FAIL/);
+
+// Shape taken from `account/rateLimits/read` of codex 0.173.0 on a free plan.
+const windows = parseCodexLimits({ rateLimits: { primary: { usedPercent: 1, windowDurationMins: 43200, resetsAt: 1801296964 }, secondary: null } });
+write({ time: new Date().toISOString(), windows }, codexQuota);
+assert.match(plain({}), /codex · last review FAIL \d\d:\d\d · 30d \S+ 99% ↻ \d\d\/\d\d$/m);
 
 // Shape taken from `agy usage --json` of agy 1.5.26.
 const groups = parseUsage(JSON.stringify({ command: { data: { groups: [
@@ -62,5 +73,5 @@ assert.strictEqual(fs.readFileSync(flag, 'utf8'), String(later));
 markLow(limits(10, 10), flag);
 assert.strictEqual(fs.existsSync(flag), false);
 
-for (const file of [state, quota, stamp]) fs.unlinkSync(file);
+for (const file of [state, quota, stamp, codexState, codexQuota]) fs.unlinkSync(file);
 console.log('jarvis-statusline: ok');

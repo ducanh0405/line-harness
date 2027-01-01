@@ -36,6 +36,21 @@ foreach ($case in @(
     $output = powershell -NoProfile -ExecutionPolicy Bypass -File $script -Dir $repo -SpecFile "$work\spec.md" -Agy "$work\args.cmd" -StateFile "$work\state.json" -LowFile "$work\$($case[1])" @extra
     if (-not ($output -match "--model $($case[2])")) { "FAIL review=$($case[0]) quota=$($case[1]): expected model $($case[2])"; $output; $failed++ }
 }
+# -Codex: read-only review on gpt-6.2-sol; only the final message (-o) carries the verdict, and a Codex error is exit 3.
+Set-Content -LiteralPath "$work\codex.ps1" -Value @'
+$a = @($args); $final = $a[[array]::IndexOf($a, '-o') + 1]
+"args: $a"; 'VERDICT: PASS'
+if ($env:FAKE_CODEX -eq 'error') { exit 1 }
+Set-Content -LiteralPath $final -Value $env:FAKE_CODEX
+exit 0
+'@
+foreach ($case in @(@('VERDICT: PASS', 0), @('VERDICT: FAIL', 1), @('looks fine', 3), @('error', 3))) {
+    $env:FAKE_CODEX = $case[0]
+    $output = powershell -NoProfile -ExecutionPolicy Bypass -File $script -Dir $repo -SpecFile "$work\spec.md" -Codex -Model claude-sonnet-5-5-high -CodexBin "$work\codex.ps1" -StateFile "$work\state.json"
+    if ($LASTEXITCODE -ne $case[1]) { "FAIL codex '$($case[0])': expected exit $($case[1]), got $LASTEXITCODE"; $output; $failed++ }
+    if ($case[0] -eq 'error' -and -not ($output -match '-s read-only -m gpt-6.2-sol')) { 'FAIL codex: expected a read-only run on gpt-6.2-sol'; $output; $failed++ }
+}
+Remove-Item Env:FAKE_CODEX
 # Without -StateFile, as supervisor.md calls it. The bad packet exits before any state is written.
 powershell -NoProfile -ExecutionPolicy Bypass -File $script -Dir $repo -SpecFile "$work\bad.md" | Out-Null
 if ($LASTEXITCODE -ne 74) { "FAIL without -StateFile: expected exit 74, got $LASTEXITCODE"; $failed++ }
