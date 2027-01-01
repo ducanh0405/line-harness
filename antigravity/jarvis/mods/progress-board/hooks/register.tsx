@@ -3,10 +3,10 @@ import type { EngineInterface, Register, SessionLoadResult, StateDollar, ToolCal
 import type { Activity, Checklist, Folds, Item, Run, Usage, Waiting } from '../types'
 import { workerRow, workers } from './workers'
 
-// LineLuLan-Portfolio/app/themes.css, html[data-mode="dark"].
+// Muted tones for a dark terminal: teal for the task, blue for the plan, ochre for waits, clay for workers.
 const palette = {
-  kafka: '#D08BE0', nebula: '#8FA8FF', mars: '#FF9A6B', rose: '#F28BB4',
-  muted: '#B4AFC4', aurora: '#6FD3A8', line: '#3A3550',
+  kafka: '#7FA8A4', nebula: '#7D95B3', mars: '#BF9F6A', rose: '#A8897A',
+  muted: '#9AA1A6', aurora: '#8BAA84', line: '#3B4247',
 } as const
 const PANE = 'progress-board'
 // Dock width and inline height the pane asks for; a size the user drags wins.
